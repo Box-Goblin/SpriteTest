@@ -1,21 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>The web site of testalter</title>
-      <link href="style.css" rel="stylesheet" type="text/css" media="all">
-    </head>
-    <body>
-        <canvas id="canvas1"></canvas>
-        <label>Choose animation: </label>
-        <select>
-            <option value="idle">Idle</option>
-            <option value="jump">Jump</option>
-            <option value="fall">Fall</option>
-            <option value="run">Run</option>
-        </select>
-    
-    <script src="script.js?v=3"></script>
-    </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation Test</title>
+  <style>
+    #canvas1 {
+      border: 5px solid black;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+    }
+    #debug {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: #111;
+      color: #0f0;
+      font-family: monospace;
+      font-size: 13px;
+      padding: 8px 12px;
+      max-width: 90%;
+      white-space: pre-wrap;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas1"></canvas>
+  <label for="animations">Choose animation: </label>
+  <select id="animations">
+    <option value="idle">Idle</option>
+    <option value="jump">Jump</option>
+    <option value="fall">Fall</option>
+    <option value="run">Run</option>
+  </select>
+
+  <div id="debug">Debug log:</div>
+
+  <script>
+    const debugEl = document.getElementById("debug");
+    function log(msg) {
+      debugEl.textContent += "\n" + msg;
+    }
+
+    // Catches any JS error and prints it on screen (replaces F12 Console)
+    window.onerror = function (msg, url, line) {
+      log("JS ERROR (line " + line + "): " + msg);
+    };
+
+    log("1. Script started.");
+
+    const canvas = document.getElementById("canvas1");
+    const ctx = canvas.getContext("2d");
+    const CANVAS_WIDTH = (canvas.width = 600);
+    const CANVAS_HEIGHT = (canvas.height = 600);
+
+    let spriteWidth = 0;
+    let spriteHeight = 0;
+    let gameFrame = 0;
+    const staggerFrames = 5;
+    let playerState = "idle";
+
+    const selector = document.getElementById("animations");
+    selector.addEventListener("change", (event) => {
+      playerState = event.target.value;
+    });
+
+    const spriteAnimations = {};
+    const animationStates = [
+      { name: "idle", frames: 7 },
+      { name: "jump", frames: 7 },
+      { name: "fall", frames: 7 },
+      { name: "run", frames: 9 },
+      { name: "dizzy", frames: 11 },
+      { name: "sit", frames: 5 },
+      { name: "roll", frames: 7 },
+      { name: "bite", frames: 7 },
+      { name: "ko", frames: 12 },
+      { name: "getHit", frames: 4 }
+    ];
+
+    function animate() {
+      ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      const frames = spriteAnimations[playerState].loc;
+      const position = Math.floor(gameFrame / staggerFrames) % frames.length;
+      const frameX = spriteWidth * position;
+      const frameY = frames[position].y;
+
+      ctx.drawImage(
+        playerImage,
+        frameX, frameY, spriteWidth, spriteHeight,
+        0, 0, CANVAS_WIDTH, CANVAS_HEIGHT
+      );
+      gameFrame++;
+      requestAnimationFrame(animate);
+    }
+
+    const playerImage = new Image();
+
+    playerImage.onload = function () {
+      log("3. Image loaded! (" + playerImage.naturalWidth + "x" + playerImage.naturalHeight + ")");
+      spriteWidth = playerImage.naturalWidth / 12;
+      spriteHeight = playerImage.naturalHeight / 10;
+
+      animationStates.forEach((stateObj, index) => {
+        const frames = { loc: [] };
+        for (let i = 0; i < stateObj.frames; i++) {
+          frames.loc.push({ x: i * spriteWidth, y: index * spriteHeight });
+        }
+        spriteAnimations[stateObj.name] = frames;
+      });
+
+      animate();
+    };
+
+    playerImage.onerror = function () {
+      log("3. ERROR: External image failed to load (blocked by firewall or host).");
+      ctx.font = "22px sans-serif";
+      ctx.fillStyle = "red";
+      ctx.fillText("External image blocked or failed to load.", 40, 60);
+    };
+
+    log("2. Loading external sprite sheet...");
+    playerImage.src = "https://www.frankslaboratory.co.uk/downloads/shadow_dog.png";
+  </script>
+</body>
 </html>
