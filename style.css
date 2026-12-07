@@ -1,0 +1,10 @@
+#canvas1 {
+    border: 5px solid black;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); 
+    /*To center the square on the screen, since initial top and left displaces on the top and right edges of the element.*/
+    width: 600px;
+    height: 600px;
+}
