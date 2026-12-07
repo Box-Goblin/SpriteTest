@@ -3,8 +3,8 @@ const ctx = canvas.getContext("2d"); // returns CanvasRenderingContext2D object 
 
 const CANVAS_WIDTH = canvas.width = 600; //Assigning 600 to elementObj's property before assigning number to CANVAS_WIDTH, to avoid repeat DOM accesses which might impact performance.
 const CANVAS_HEIGHT = canvas.height = 600;
-const spriteWidth = 391.33; //Height and width of each sprite on sprite sheet. Use 391.33 and 357.2 for Neocities on work desktop.
-const spriteHeight = 357.2;
+const spriteWidth = 575; //Height and width of each sprite on sprite sheet. Use 391.33 and 357.2 for Neocities on work desktop.
+const spriteHeight = 523;
 let frameX = 0;
 let frameY = 0;
 let gameFrame = 0;
