@@ -60,20 +60,33 @@ const animationStates = [
     },
 ];
 
-animationStates.forEach((stateObj, index) => {
-    let frames = {loc: []};
-
-    for (let i = 0; i < stateObj.frames; i++) {
-        let positionX = i * spriteWidth;
-        let positionY = index * spriteHeight;
-        frames.loc.push({x: positionX, y: positionY});
-    }
-    spriteAnimations[stateObj.name] = frames;
-});
-//console.log(spriteAnimations); //we should see an array of animation types as object properties plus their values being objects that contain x and y coordinates for each frame. It's like a square moving horizontally across the sprite sheet.
-
 const playerImage = new Image();
-playerImage.src = "https://www.frankslaboratory.co.uk/downloads/shadow_dog.png?v=3"; //Neocities aggressively caches, so this seems to force use of network bandwidth to load image again. Be careful.
+
+playerImage.onload = function () {
+    // Dynamically calculate frame size for a 12-column, 10-row sheet
+    spriteWidth = playerImage.naturalWidth / 12;
+    spriteHeight = playerImage.naturalHeight / 10;
+
+    animationStates.forEach((stateObj, index) => {
+        let frames = { loc: [] };
+        for (let i = 0; i < stateObj.frames; i++) {
+            frames.loc.push({ x: i * spriteWidth, y: index * spriteHeight });
+        }
+        spriteAnimations[stateObj.name] = frames;
+    });
+
+    animate();
+};
+
+playerImage.onerror = function () {
+    ctx.font = "20px sans-serif";
+    ctx.fillStyle = "red";
+    ctx.fillText("Image failed to load (blocked or 404).", 20, 50);
+};
+
+// Always set .src AFTER .onload and .onerror
+playerImage.src = "https://www.frankslaboratory.co.uk/downloads/shadow_dog.png?v=3";
+
 
 function animate () {
     //wipes all content in rectangle from coordinates (0, 0) to (600, 600) or whatever the variables are.
